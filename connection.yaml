@@ -1,0 +1,12 @@
+type: postgres
+host: 35.239.72.25
+port: 5432
+database: aglands
+user: ${POSTGRES_USER}
+password: ${POSTGRES_PASSWORD}
+
+# SSL / TLS Options
+sslmode: verify-full                     # verify-full (default), verify-ca, require, or disable
+ssl_ca_path: ./certs/server-ca.pem  # Path to PEM CA bundle (or use ssl_ca for inline PEM string)
+ssl_cert_path: ./certs/client-cert.pem      # Optional: Mutual TLS client certificate
+ssl_key_path: ./certs/client-key.pem       # Optional: Mutual TLS client private key
