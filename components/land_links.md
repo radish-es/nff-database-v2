@@ -13,12 +13,15 @@ attributes:
   hectares_column:
     type: column
     default: hectares_cultivated
+  province_column:
+    type: column
+    default: province
   page_size:
     type: number
     default: 20
 ---
 
-{% html variables={ query_name=$data display_column=$display_column id_column=$id_column hectares_column=$hectares_column page_size=$page_size } %}
+{% html variables={ query_name=$data display_column=$display_column id_column=$id_column hectares_column=$hectares_column province_column=$province_column page_size=$page_size } %}
 <div id="links"></div>
 <div class="pagination">
   <button id="previous-page" type="button">Previous</button>
@@ -60,9 +63,12 @@ attributes:
   .farm-hectares {
     color: var(--evidence-muted-foreground);
   }
+  .farm-province {
+    color: var(--evidence-muted-foreground);
+  }
 </style>
 <script>
-  const { query_name, display_column, id_column, hectares_column, page_size } = evidence.variables;
+  const { query_name, display_column, id_column, hectares_column, province_column, page_size } = evidence.variables;
   const rows = await evidence.query(query_name);
   const pageSize = Math.max(1, Math.floor(Number(page_size) || 20));
   const links = document.getElementById("links");
@@ -92,7 +98,11 @@ attributes:
         hectares.className = "farm-hectares";
         hectares.textContent = `${row[hectares_column] ?? "—"} ha cultivated`;
 
-        farm.append(name, hectares);
+        const province = document.createElement("div");
+        province.className = "farm-province";
+        province.textContent = row[province_column] ?? "Province not listed";
+
+        farm.append(name, hectares, province);
         return farm;
       })
     );
