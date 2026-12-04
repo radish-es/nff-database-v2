@@ -10,5 +10,5 @@ left join public.addresses ad ON l.address=ad.address_id
 ORDER BY l.name
 ```
 
-{% land_links data="land_list" display_column="name" id_column="land_id" hectares_column="hectares_total" province_column="province" page_size=20 /%}
+{% land_links data="land_list" display_column="name" id_column="land_id" hectares_column="hectares_total" province_column="province" page_size=21 /%}
 
