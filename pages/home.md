@@ -9,4 +9,4 @@ FROM land
 ORDER BY name
 ```
 
-{% land_links data="test" display_column="name" id_column="land_id" hectares_column="hectares_total" /%}
+{% land_links data="test" display_column="name" id_column="land_id" hectares_column="hectares_total" page_size=20 /%}

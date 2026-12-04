@@ -13,10 +13,18 @@ attributes:
   hectares_column:
     type: column
     default: hectares_cultivated
+  page_size:
+    type: number
+    default: 20
 ---
 
-{% html variables={ query_name=$data display_column=$display_column id_column=$id_column hectares_column=$hectares_column } %}
+{% html variables={ query_name=$data display_column=$display_column id_column=$id_column hectares_column=$hectares_column page_size=$page_size } %}
 <div id="links"></div>
+<div class="pagination">
+  <button id="previous-page" type="button">Previous</button>
+  <span id="page-status" aria-live="polite"></span>
+  <button id="next-page" type="button">Next</button>
+</div>
 <style>
   #links {
     display: grid;
@@ -33,6 +41,13 @@ attributes:
       grid-template-columns: 1fr;
     }
   }
+  .pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+  }
   .farm {
     padding: 0.75rem;
     border: 1px solid var(--evidence-border);
@@ -47,31 +62,60 @@ attributes:
   }
 </style>
 <script>
-  const { query_name, display_column, id_column, hectares_column } = evidence.variables;
+  const { query_name, display_column, id_column, hectares_column, page_size } = evidence.variables;
   const rows = await evidence.query(query_name);
+  const pageSize = Math.max(1, Math.floor(Number(page_size) || 20));
+  const links = document.getElementById("links");
+  const previousButton = document.getElementById("previous-page");
+  const nextButton = document.getElementById("next-page");
+  const pageStatus = document.getElementById("page-status");
+  let currentPage = 0;
 
-  document.getElementById("links").replaceChildren(
-    ...rows.map((row) => {
-      const farm = document.createElement("div");
-      farm.className = "farm";
+  function renderPage() {
+    const pageCount = Math.ceil(rows.length / pageSize);
+    const pageRows = rows.slice(currentPage * pageSize, (currentPage + 1) * pageSize);
 
-      const name = document.createElement("div");
-      name.className = "farm-name";
+    links.replaceChildren(
+      ...pageRows.map((row) => {
+        const farm = document.createElement("div");
+        farm.className = "farm";
 
-      const link = document.createElement("a");
-      link.href = `/item-detail?item=${encodeURIComponent(row[id_column])}`;
-      link.textContent = String(row[display_column] ?? "");
-      name.append(link);
+        const name = document.createElement("div");
+        name.className = "farm-name";
 
-      const hectares = document.createElement("div");
-      hectares.className = "farm-hectares";
-      hectares.textContent = `${row[hectares_column] ?? "—"} ha cultivated`;
+        const link = document.createElement("a");
+        link.href = `/item-detail?item=${encodeURIComponent(row[id_column])}`;
+        link.textContent = String(row[display_column] ?? "");
+        name.append(link);
 
-      farm.append(name, hectares);
-      return farm;
-    })
-  );
+        const hectares = document.createElement("div");
+        hectares.className = "farm-hectares";
+        hectares.textContent = `${row[hectares_column] ?? "—"} ha cultivated`;
 
+        farm.append(name, hectares);
+        return farm;
+      })
+    );
+
+    pageStatus.textContent = rows.length ? `Page ${currentPage + 1} of ${pageCount}` : "No farms found";
+    previousButton.disabled = currentPage === 0;
+    nextButton.disabled = currentPage >= pageCount - 1;
+  }
+
+  previousButton.addEventListener("click", () => {
+    if (currentPage > 0) {
+      currentPage -= 1;
+      renderPage();
+    }
+  });
+  nextButton.addEventListener("click", () => {
+    if (currentPage < Math.ceil(rows.length / pageSize) - 1) {
+      currentPage += 1;
+      renderPage();
+    }
+  });
+
+  renderPage();
   evidence.ready();
 </script>
 {% /html %}
