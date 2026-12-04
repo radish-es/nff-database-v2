@@ -20,7 +20,18 @@ attributes:
 <style>
   #links {
     display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 0.75rem;
+  }
+  @media (max-width: 700px) {
+    #links {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 480px) {
+    #links {
+      grid-template-columns: 1fr;
+    }
   }
   .farm {
     padding: 0.75rem;
