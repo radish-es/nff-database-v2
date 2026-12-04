@@ -1,0 +1,9 @@
+project:
+  name: "nff-database-v2"
+  evidence: "0.12.2"
+
+pages: ./pages
+
+# Random id so Evidence can count deployments of this project, not people. Remove to opt out: https://docs.evidence.studio/cli#telemetry
+telemetry:
+  id: "ca90a44b-6b0c-4d1b-ace4-493481a27dac"
