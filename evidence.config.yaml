@@ -1,5 +1,5 @@
 project:
-  name: "nff-database-v2"
+  name: "ALTS Database"
   evidence: "0.12.2"
 
 pages: ./pages
