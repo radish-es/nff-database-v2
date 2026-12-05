@@ -50,3 +50,20 @@ select STRING_AGG(u.use, ', ') as "uses"
 | Land uses | {% value data="land_uses" value="uses" /%} |
 | URL | {% value data="farm_characteristics" value="url" /%} |
 
+## Land Title
+
+```sql landstitle
+  select a.name as title_holder, a.actor_id as actor_id, t.estate as title_type, COALESCE(to_char(t.transfer_date, 'YYYY'), '') as transfer_date, e.name as entity_type
+  from title t
+  inner join land l ON t.land_id = l.land_id
+  inner join actors a ON t.actor_id = a.actor_id
+  left join entity e ON a.entity_type = e.entity_id
+  where l.land_id = {{ item }}
+```
+
+|  |  |
+| --- | --- |
+| Title holder | {% value data="landstitle" value="title_holder" /%} |
+| Title holder entity type | {% value data="landstitle" value="entity_type" /%} |
+| Title type| {% value data="landstitle" value="title_type" /%} |
+| Title acquired| {% value data="landstitle" value="transfer_date" /%} |
