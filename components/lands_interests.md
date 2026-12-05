@@ -12,7 +12,7 @@ attributes:
 <style>
   #lands-interests {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(1, minmax(0, 1fr));
     gap: 0.75rem;
     margin-top: 10px;
   }
@@ -52,8 +52,8 @@ attributes:
       interest.append(relation);
 
       [
-        ["Transferor", row.transferor, row.tfor_id, false],
-        ["Transferee", row.transferee, row.tfee_id, false],
+        ["Held by", row.transferee, row.tfee_id, false],
+        ["Granted by", row.transferor, row.tfor_id, false],
         ["Duration", row.duration, null, true],
         ["Transfer date", row.transfer_date, null, true],
         ["Terms", row.terms, null, true]
