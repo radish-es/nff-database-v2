@@ -67,3 +67,16 @@ select STRING_AGG(u.use, ', ') as "uses"
 | Title type| {% value data="landstitle" value="title_type" /%} |
 | Title acquired| {% value data="landstitle" value="transfer_date" /%} |
 
+```sql landsinterests
+  select tfor.name as transferor, tfee.name as transferee, u.relation, u.duration, COALESCE(to_char(u.transfer_date, 'YYYY'), '') as transfer_date, u.terms, e.name as entity_type, u.transferor as tfor_id, u.transferee as tfee_id
+  from uses u
+  left join actors tfor on u.transferor = tfor.actor_id
+  left join actors tfee on u.transferee = tfee.actor_id
+  left join entity e on tfee.entity_type = e.entity_id
+  where u.land_id = {{ item }}
+```
+
+## Land Interests
+
+{% lands_interests data="landsinterests" /%}
+
