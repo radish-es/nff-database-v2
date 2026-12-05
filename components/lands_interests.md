@@ -34,53 +34,58 @@ attributes:
 </style>
 
 <script>
-  const { query_name } = evidence.variables;
-  const rows = await evidence.query(query_name);
   const container = document.getElementById("lands-interests");
 
-  if (rows.length === 0) {
-    container.textContent = "No land interests found";
-  } else {
-    rows.forEach((row) => {
-      const interest = document.createElement("div");
-      interest.className = "land-interest";
+  async function render() {
+    const rows = await evidence.query(evidence.variables.query_name);
+    container.replaceChildren();
 
-      const relation = document.createElement("div");
-      const relationText = document.createElement("strong");
-      relationText.textContent = String(row.relation ?? "");
-      relation.append(relationText);
-      interest.append(relation);
+    if (rows.length === 0) {
+      container.textContent = "No land interests found";
+    } else {
+      rows.forEach((row) => {
+        const interest = document.createElement("div");
+        interest.className = "land-interest";
 
-      [
-        ["Held by", row.transferee, row.tfee_id, false],
-        ["Granted by", row.transferor, row.tfor_id, false],
-        ["Duration", row.duration, null, true],
-        ["Transfer date", row.transfer_date, null, true],
-        ["Terms", row.terms, null, true]
-      ].forEach(([label, value, actorId, optional]) => {
-        if (optional && (value == null || String(value).trim() === "")) {
-          return;
-        }
+        const relation = document.createElement("div");
+        const relationText = document.createElement("strong");
+        relationText.textContent = String(row.relation ?? "");
+        relation.append(relationText);
+        interest.append(relation);
 
-        const field = document.createElement("div");
-        field.append(document.createTextNode(`${label}: `));
+        [
+          ["Held by", row.transferee, row.tfee_id, false],
+          ["Granted by", row.transferor, row.tfor_id, false],
+          ["Duration", row.duration, null, true],
+          ["Transfer date", row.transfer_date, null, true],
+          ["Terms", row.terms, null, true]
+        ].forEach(([label, value, actorId, optional]) => {
+          if (optional && (value == null || String(value).trim() === "")) {
+            return;
+          }
 
-        if (actorId != null && value != null) {
-          const link = document.createElement("a");
-          link.href = `/actor-detail?actor=${encodeURIComponent(String(actorId))}`;
-          link.textContent = String(value);
-          field.append(link);
-        } else {
-          field.append(document.createTextNode(String(value ?? "")));
-        }
+          const field = document.createElement("div");
+          field.append(document.createTextNode(`${label}: `));
 
-        interest.append(field);
+          if (actorId != null && value != null) {
+            const link = document.createElement("a");
+            link.href = `/actor-detail?actor=${encodeURIComponent(String(actorId))}`;
+            link.textContent = String(value);
+            field.append(link);
+          } else {
+            field.append(document.createTextNode(String(value ?? "")));
+          }
+
+          interest.append(field);
+        });
+
+        container.append(interest);
       });
-
-      container.append(interest);
-    });
+    }
   }
 
+  evidence.subscribe(render);
+  await render();
   evidence.ready();
 </script>
 {% /html %}

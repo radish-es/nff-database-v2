@@ -50,6 +50,8 @@ select STRING_AGG(u.use, ', ') as "uses"
 | Land uses | {% value data="land_uses" value="uses" /%} |
 | URL | {% value data="farm_characteristics" value="url" /%} |
 
+## Land Title
+
 ```sql landstitle
   select a.name as interest_holder, a.actor_id as actor_id, t.estate as title_type, COALESCE(to_char(t.transfer_date, 'YYYY'), '') as transfer_date, e.name as entity_type
   from title t
@@ -59,13 +61,7 @@ select STRING_AGG(u.use, ', ') as "uses"
   where l.land_id = {{ item }}
 ```
 
-{% interest_holder_link data="landstitle" /%}
-
-|  |  |
-| --- | --- |
-| Entity type | {% value data="landstitle" value="entity_type" /%} |
-| Title type| {% value data="landstitle" value="title_type" /%} |
-| Title acquired| {% value data="landstitle" value="transfer_date" /%} |
+{% lands_title data="landstitle" /%}
 
 ```sql landsinterests
   select tfor.name as transferor, tfee.name as transferee, u.relation, u.duration, COALESCE(to_char(u.transfer_date, 'YYYY'), '') as transfer_date, u.terms, e.name as entity_type, u.transferor as tfor_id, u.transferee as tfee_id
