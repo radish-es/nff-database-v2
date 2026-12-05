@@ -50,10 +50,8 @@ select STRING_AGG(u.use, ', ') as "uses"
 | Land uses | {% value data="land_uses" value="uses" /%} |
 | URL | {% value data="farm_characteristics" value="url" /%} |
 
-## Land Title
-
 ```sql landstitle
-  select a.name as title_holder, a.actor_id as actor_id, t.estate as title_type, COALESCE(to_char(t.transfer_date, 'YYYY'), '') as transfer_date, e.name as entity_type
+  select a.name as interest_holder, a.actor_id as actor_id, t.estate as title_type, COALESCE(to_char(t.transfer_date, 'YYYY'), '') as transfer_date, e.name as entity_type
   from title t
   inner join land l ON t.land_id = l.land_id
   inner join actors a ON t.actor_id = a.actor_id
@@ -61,44 +59,11 @@ select STRING_AGG(u.use, ', ') as "uses"
   where l.land_id = {{ item }}
 ```
 
+{% interest_holder_link data="landstitle" /%}
+
 |  |  |
 | --- | --- |
-| Title holder | {% value data="landstitle" value="title_holder" /%} |
-| Title holder entity type | {% value data="landstitle" value="entity_type" /%} |
+| Entity type | {% value data="landstitle" value="entity_type" /%} |
 | Title type| {% value data="landstitle" value="title_type" /%} |
 | Title acquired| {% value data="landstitle" value="transfer_date" /%} |
 
-{% html variables={ query_name="landstitle" } %}
-
-<table>
-  <tbody>
-    <tr>
-      <th scope="row">Title holder</th>
-      <td id="title-holder"></td>
-    </tr>
-  </tbody>
-</table>
-
-<script>
-  const { query_name } = evidence.variables;
-  const rows = await evidence.query(query_name);
-  const titleHolderCell = document.getElementById("title-holder");
-
-  if (rows.length === 0) {
-    titleHolderCell.textContent = "No title holder found";
-  } else {
-    rows.forEach((row, index) => {
-      if (index > 0) {
-        titleHolderCell.append(document.createTextNode(", "));
-      }
-
-      const link = document.createElement("a");
-      link.href = `/actor-detail?actor=${encodeURIComponent(String(row.actor_id))}`;
-      link.textContent = String(row.title_holder ?? "");
-      titleHolderCell.append(link);
-    });
-  }
-
-  evidence.ready();
-</script>
-{% /html %}
