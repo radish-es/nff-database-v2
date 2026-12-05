@@ -67,3 +67,38 @@ select STRING_AGG(u.use, ', ') as "uses"
 | Title holder entity type | {% value data="landstitle" value="entity_type" /%} |
 | Title type| {% value data="landstitle" value="title_type" /%} |
 | Title acquired| {% value data="landstitle" value="transfer_date" /%} |
+
+{% html variables={ query_name="landstitle" } %}
+
+<table>
+  <tbody>
+    <tr>
+      <th scope="row">Title holder</th>
+      <td id="title-holder"></td>
+    </tr>
+  </tbody>
+</table>
+
+<script>
+  const { query_name } = evidence.variables;
+  const rows = await evidence.query(query_name);
+  const titleHolderCell = document.getElementById("title-holder");
+
+  if (rows.length === 0) {
+    titleHolderCell.textContent = "No title holder found";
+  } else {
+    rows.forEach((row, index) => {
+      if (index > 0) {
+        titleHolderCell.append(document.createTextNode(", "));
+      }
+
+      const link = document.createElement("a");
+      link.href = `/actor-detail?actor=${encodeURIComponent(String(row.actor_id))}`;
+      link.textContent = String(row.title_holder ?? "");
+      titleHolderCell.append(link);
+    });
+  }
+
+  evidence.ready();
+</script>
+{% /html %}
