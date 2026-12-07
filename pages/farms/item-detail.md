@@ -19,7 +19,7 @@ FROM land
 WHERE land_id = {{ item }}
 ```
 
-# {% value data="farm_get" value="name" /%}
+{% farm_heading name_data="farm_get" url_data="farm_characteristics" /%}
 
 {% value data="farm_get" value="description" /%}
 
