@@ -56,6 +56,16 @@ attributes:
     border: 1px solid var(--evidence-border);
     border-radius: 0.5rem;
   }
+  .farm-verified {
+    width: fit-content;
+    background: #93bba1;
+    border: 1px solid #166534;
+    color: black;
+    border-radius: 0.5rem;
+    padding: 0.15rem;
+    font-size: 0.75rem;
+    margin-top: 0.5rem;
+  }
   .farm-name a {
     color: var(--evidence-foreground);
     text-decoration: none;
@@ -103,6 +113,14 @@ attributes:
         province.textContent = row[province_column] ?? "Province not listed";
 
         farm.append(name, hectares, province);
+
+        if (row.verified === true) {
+          const verified = document.createElement("div");
+          verified.className = "farm-verified";
+          verified.textContent = "Verified Data";
+          farm.append(verified);
+        }
+
         return farm;
       })
     );

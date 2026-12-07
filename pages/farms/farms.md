@@ -25,7 +25,7 @@ ORDER BY sort_order, label
 /%}
 
 ```sql land_list
-select e.name as entity_type, l.land_id as land_id, l.name as name, l.url, l.hectares_total, l.verified, ad.province as province
+select e.name as entity_type, l.land_id as land_id, l.name as name, l.url, l.hectares_total, l.verified as verified, ad.province as province
 from land l
 inner join title t on l.land_id = t.land_id
 inner join actors a on a.actor_id = t.actor_id 
