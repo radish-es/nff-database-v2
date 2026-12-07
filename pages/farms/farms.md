@@ -2,7 +2,7 @@
 title: ALTS Farms
 ---
 
-# Alternative Land Tenure Systems Knowledge Base
+# ALTS Farms
 
 ```sql land_list
 select e.name as entity_type, l.land_id as land_id, l.name as name, l.url, l.hectares_total, l.verified, ad.province as province

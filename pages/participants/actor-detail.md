@@ -12,7 +12,7 @@ ORDER BY name
 {% dropdown id="actor" data="actor_options" value_column="actor_id" label_column="name" order="name" select_first=true /%}
 
 ```sql actor_detail
-select a.name as actor_name, ad.town as town, ad.province as province, COALESCE(to_char(a.date_established, 'YYYY'), '') as date_established, e.name as entity_type, case when a.charitable then 'Yes' else 'No' end as charitable
+select a.name as actor_name, CASE WHEN NULLIF(BTRIM(ad.town), '') IS NOT NULL THEN ad.town || ', ' ELSE '' END as town, ad.province as province, COALESCE(to_char(a.date_established, 'YYYY'), '') as date_established, e.name as entity_type, case when a.charitable then 'Yes' else 'No' end as charitable
 from actors a
 left join public.addresses ad ON a.address = ad.address_id
 left join entity e ON a.entity_type = e.entity_id
@@ -23,7 +23,7 @@ where actor_id = {{ actor }}
 
 |  |  |
 | --- | --- |
-| Location | {% value data="actor_detail" value="town" /%}, {% value data="actor_detail" value="province" /%}  |
+| Location | {% value data="actor_detail" value="town" /%}{% value data="actor_detail" value="province" /%} |
 | Entity type | {% value data="actor_detail" value="entity_type" /%} |
 | Year established | {% value data="actor_detail" value="date_established" /%} |
 | Charitable organization? | {% value data="actor_detail" value="charitable" /%} |
