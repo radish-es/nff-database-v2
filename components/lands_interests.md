@@ -12,7 +12,7 @@ attributes:
 <style>
   #lands-interests {
     display: grid;
-    grid-template-columns: repeat(1, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.75rem;
     margin-top: 10px;
   }
@@ -27,7 +27,7 @@ attributes:
     }
   }
   .land-interest {
-    padding: 0.75rem;
+    padding: 1rem;
     border: 1px solid var(--evidence-border);
     border-radius: 0.5rem;
   }
