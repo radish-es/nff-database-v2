@@ -7,10 +7,12 @@ from entity
 group by entity_name
 ```
 
+# ALTS Participants
+
 The table below lists all participants in the database, including private, non-governmental, and governmental entities that hold land title and/or a legal interest in at least one ALTS. Click one or more boxes below to filter the results based on type of entity.
 
 ```sql actor_list
-select a.actor_id as id, a.name as name, ad.province as province, a.charitable as charitable, e.entity_id as entity_id, e.name as entity_type
+select a.actor_id as actor_id, a.name as name, ad.province as province, a.charitable as charitable, e.entity_id as entity_id, e.name as entity_type
 from actors a
 left join public.addresses ad ON a.address = ad.address_id
 left join entity e ON a.entity_type = e.entity_id
@@ -60,6 +62,7 @@ AND (NOT {{ char }} OR a.charitable = true)
 %}
     {% dimension
         value="name"
+        link="concat('/actor-detail?actor=', actor_id)"
     /%}
     {% dimension
         value="province"

@@ -1,3 +1,7 @@
+---
+title: ALTS Farms
+---
+
 # Alternative Land Tenure Systems Knowledge Base
 
 ```sql land_list
