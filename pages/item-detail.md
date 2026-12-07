@@ -80,3 +80,6 @@ select STRING_AGG(u.use, ', ') as "uses"
 
 {% lands_interests data="landsinterests" /%}
 
+## Land Governance
+
+{% value data="farm_get" value="gov_summary" /%}
