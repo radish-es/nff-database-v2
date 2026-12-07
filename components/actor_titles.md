@@ -57,7 +57,7 @@ attributes:
         farm.append(document.createTextNode("Farm: "));
         if (row.land_id != null) {
           const link = document.createElement("a");
-          link.href = `/item-detail?item=${encodeURIComponent(String(row.land_id))}`;
+          link.href = `/farms/item-detail?item=${encodeURIComponent(String(row.land_id))}`;
           link.textContent = String(row.farm_name ?? "");
           farm.append(link);
         } else {

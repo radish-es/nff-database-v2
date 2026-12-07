@@ -1,5 +1,6 @@
 ---
-title: "Actor"
+title: "Participant Details"
+sidebar_position: 2
 ---
 
 ```sql actor_options
@@ -18,7 +19,7 @@ left join entity e ON a.entity_type = e.entity_id
 where actor_id = {{ actor }}
 ```
 
-## Actor Details
+## Participant Details
 
 |  |  |
 | --- | --- |

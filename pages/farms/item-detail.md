@@ -1,5 +1,5 @@
 ---
-title: "Farms"
+title: "Farm Details"
 ---
 
 ```sql test

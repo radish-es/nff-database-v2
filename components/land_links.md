@@ -90,7 +90,7 @@ attributes:
         name.className = "farm-name";
 
         const link = document.createElement("a");
-        link.href = `/item-detail?item=${encodeURIComponent(row[id_column])}`;
+        link.href = `/farms/item-detail?item=${encodeURIComponent(row[id_column])}`;
         link.textContent = String(row[display_column] ?? "");
         name.append(link);
 

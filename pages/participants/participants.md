@@ -1,5 +1,7 @@
-
-
+---
+title: "ALTS Participants"
+sidebar_position: 1
+---
 
 ```sql unique_entities
 select name as entity_name
@@ -62,7 +64,7 @@ AND (NOT {{ char }} OR a.charitable = true)
 %}
     {% dimension
         value="name"
-        link="concat('/actor-detail?actor=', actor_id)"
+        link="concat('/participants/actor-detail?actor=', actor_id)"
     /%}
     {% dimension
         value="province"

@@ -69,7 +69,7 @@ attributes:
 
           if (actorId != null && value != null) {
             const link = document.createElement("a");
-            link.href = `/actor-detail?actor=${encodeURIComponent(String(actorId))}`;
+            link.href = `/participants/actor-detail?actor=${encodeURIComponent(String(actorId))}`;
             link.textContent = String(value);
             field.append(link);
           } else {
