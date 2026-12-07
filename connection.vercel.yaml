@@ -1,3 +1,10 @@
+type: postgres
+host: 35.239.72.25
+port: 5432
+database: aglands
+user: ${POSTGRES_USER}
+password: ${POSTGRES_PASSWORD}
+
 ssl_ca: ${SSL_CA} 
 ssl_cert: ${SSL_CERT}    
 ssl_key: ${SSL_KEY}
