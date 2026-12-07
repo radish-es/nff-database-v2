@@ -18,9 +18,10 @@ attributes:
   }
   #farm-heading h1 {
     margin: 0.67em 0;
-    font-size: 2rem;
+    font-size: 3rem;
     font-weight: 600;
     line-height: 1.2;
+    margin-bottom: 0px;
   }
   #farm-heading a {
     color: inherit;

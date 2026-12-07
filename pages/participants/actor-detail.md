@@ -19,7 +19,7 @@ left join entity e ON a.entity_type = e.entity_id
 where actor_id = {{ actor }}
 ```
 
-## Participant Details
+# {% value data="actor_detail" value="actor_name" /%}
 
 |  |  |
 | --- | --- |

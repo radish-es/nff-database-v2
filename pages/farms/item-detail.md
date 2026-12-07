@@ -7,7 +7,7 @@ SELECT * from land
 ORDER BY name
 ```
 
-### Select a Farm
+### Choose a Farm to View Details
 
 {% dropdown id="item" data="test" value_column="land_id" label_column="name" order="name" initial_value=96 /%}
 
