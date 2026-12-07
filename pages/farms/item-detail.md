@@ -21,6 +21,8 @@ WHERE land_id = {{ item }}
 
 {% farm_heading name_data="farm_get" url_data="farm_characteristics" /%}
 
+{% farm_image data="farm_get" /%}
+
 {% value data="farm_get" value="description" /%}
 
 ## Farm Characteristics
@@ -44,6 +46,8 @@ select STRING_AGG(u.use, ', ') as "uses"
   inner join land l on la.land_id = l.land_id
   where l.land_id = {{ item }}
 ```
+
+
 
 |  |  |
 | --- | --- |
