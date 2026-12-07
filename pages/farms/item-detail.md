@@ -33,6 +33,7 @@ SELECT
   a.province,
   l.hectares_total,
   l.hectares_cultivated,
+  l.land_acknowledgement,
   l.url
 FROM land l
 LEFT JOIN public.addresses a ON l.address = a.address_id
@@ -56,6 +57,7 @@ select STRING_AGG(u.use, ', ') as "uses"
 | Total hectares | {% value data="farm_characteristics" value="max(hectares_total)" /%} |
 | Cultivated hectares | {% value data="farm_characteristics" value="max(hectares_cultivated)" /%} |
 | Land uses | {% value data="land_uses" value="uses" /%} |
+| Land acknowledgement | {% value data="farm_characteristics" value="land_acknowledgement" /%} |
 | URL | {% value data="farm_characteristics" value="url" /%} |
 
 ## Land Title

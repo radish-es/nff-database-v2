@@ -9,6 +9,8 @@ FROM actors
 ORDER BY name
 ```
 
+### Choose a Participant to View Details
+
 {% dropdown id="actor" data="actor_options" value_column="actor_id" label_column="name" order="name" select_first=true /%}
 
 ```sql actor_detail
