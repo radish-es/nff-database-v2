@@ -1,0 +1,3 @@
+ssl_ca: ${SSL_CA} 
+ssl_cert: ${SSL_CERT}    
+ssl_key: ${SSL_KEY}
