@@ -69,12 +69,12 @@ attributes:
 </style>
 <script>
   const { query_name, display_column, id_column, hectares_column, province_column, page_size } = evidence.variables;
-  const rows = await evidence.query(query_name);
   const pageSize = Math.max(1, Math.floor(Number(page_size) || 20));
   const links = document.getElementById("links");
   const previousButton = document.getElementById("previous-page");
   const nextButton = document.getElementById("next-page");
   const pageStatus = document.getElementById("page-status");
+  let rows = [];
   let currentPage = 0;
 
   function renderPage() {
@@ -125,7 +125,14 @@ attributes:
     }
   });
 
-  renderPage();
+  async function render() {
+    rows = await evidence.query(query_name);
+    currentPage = 0;
+    renderPage();
+  }
+
+  evidence.subscribe(render);
+  await render();
   evidence.ready();
 </script>
 {% /html %}
