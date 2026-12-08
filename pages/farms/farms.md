@@ -80,54 +80,83 @@ where a.longitude IS NOT NULL
       mapStyle.href = 'https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css';
       document.head.append(mapStyle);
 
+      const styleFor = (mode) => mode === 'dark'
+        ? 'https://tiles.openfreemap.org/styles/dark'
+        : 'https://tiles.openfreemap.org/styles/positron';
       const map = new maplibregl.Map({
         container,
         center: [-100, 56],
         zoom: 3,
-        style: 'https://tiles.openfreemap.org/styles/positron'
+        style: styleFor(evidence.theme.mode)
       });
 
-      map.on('load', async () => {
-        const rows = await evidence.query('land_geo');
+      let farms = [];
+      const farmFeatures = () => farms.map((row) => ({
+        type: 'Feature',
+        geometry: {
+          type: 'Point',
+          coordinates: [Number(row.lng), Number(row.lat)]
+        },
+        properties: row
+      }));
+      const openFarmPopup = (event) => {
+        const farm = event.features?.[0]?.properties;
+        if (!farm) return;
 
-        map.addSource('farms', {
-          type: 'geojson',
-          data: {
-            type: 'FeatureCollection',
-            features: rows.map((row) => ({
-              type: 'Feature',
-              geometry: {
-                type: 'Point',
-                coordinates: [Number(row.lng), Number(row.lat)]
-              },
-              properties: row
-            }))
-          }
+        const link = document.createElement('button');
+        link.type = 'button';
+        link.textContent = String(farm.name);
+        link.addEventListener('click', () => {
+          evidence.filters.set('selected_farm', farm.land_id);
         });
 
-        map.addLayer({
-          id: 'farms',
-          type: 'circle',
-          source: 'farms',
-          paint: { 'circle-radius': 6, 'circle-color': '#2563eb' }
-        });
+        new maplibregl.Popup()
+          .setLngLat(event.lngLat)
+          .setDOMContent(link)
+          .addTo(map);
+      };
+      const addFarmLayer = () => {
+        const data = { type: 'FeatureCollection', features: farmFeatures() };
+        const source = map.getSource('farms');
+        if (source) {
+          source.setData(data);
+        } else {
+          map.addSource('farms', { type: 'geojson', data });
+        }
 
-        map.on('click', 'farms', (event) => {
-          const farm = event.features?.[0]?.properties;
-          if (!farm) return;
-
-          const link = document.createElement('button');
-          link.type = 'button';
-          link.textContent = `${farm.name}`;
-          link.addEventListener('click', () => {
-            evidence.filters.set('selected_farm', farm.land_id);
+        if (!map.getLayer('farms')) {
+          map.addLayer({
+            id: 'farms',
+            type: 'circle',
+            source: 'farms',
+            paint: {
+              'circle-radius': 6,
+              'circle-color': evidence.theme.mode === 'dark' ? '#fbbf24' : '#2563eb'
+            }
           });
+        }
 
-          new maplibregl.Popup()
-            .setLngLat(event.lngLat)
-            .setDOMContent(link)
-            .addTo(map);
-        });
+        map.off('click', 'farms', openFarmPopup);
+        map.on('click', 'farms', openFarmPopup);
+
+        if (evidence.theme.mode === 'dark') {
+          for (const layer of map.getStyle().layers) {
+            if (layer.type === 'symbol' && layer.id.startsWith('place_')) {
+              map.setPaintProperty(layer.id, 'text-color', '#f3f4f6');
+              map.setPaintProperty(layer.id, 'text-halo-color', '#141414');
+              map.setPaintProperty(layer.id, 'text-halo-width', 1.25);
+            }
+          }
+        }
+      };
+
+      map.on('load', async () => {
+        farms = await evidence.query('land_geo');
+        addFarmLayer();
+      });
+      evidence.onThemeChange(({ mode }) => {
+        map.once('style.load', addFarmLayer);
+        map.setStyle(styleFor(mode));
       });
 
       evidence.onResize(() => map.resize());
