@@ -24,6 +24,7 @@ ORDER BY sort_order, label
     title="Province/Territory"
 /%}
 
+
 ```sql land_list
 select e.name as entity_type, l.land_id as land_id, l.name as name, l.url, l.hectares_total, l.verified as verified, ad.province as province
 from land l
@@ -36,5 +37,115 @@ WHERE TRUE
 ORDER BY l.name
 ```
 
-{% land_links data="land_list" display_column="name" id_column="land_id" hectares_column="hectares_total" province_column="province" page_size=21 /%}
+```sql land_geo
+select l.land_id, l.name, a.longitude as lng, a.latitude as lat
+from land l
+inner join addresses a on a.address_id = l.address
+where a.longitude IS NOT NULL
+```
 
+{% tabs %}
+	{% tab title="Blocks" icon="info" %}
+
+    {% land_links data="land_list" display_column="name" id_column="land_id" hectares_column="hectares_total" province_column="province" page_size=21 /%}
+
+    {% /tab %}
+	{% tab title="Table" icon="menu" %}
+
+		{% table
+            data="land_list" page_size=25
+        %}
+            {% dimension
+                value="name"
+                sort="asc"
+                link="concat('/farms/item-detail?item=', land_id)"
+            /%}
+            {% dimension
+                value="hectares_total"
+            /%}
+            {% dimension
+                value="province"
+            /%}
+        {% /table %}
+
+
+	{% /tab %}
+    {% tab title="Map" icon="map" %}
+
+    {% custom_map height=700 %}
+      const mapLibreModule = await import('https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/+esm');
+      const maplibregl = mapLibreModule.default ?? mapLibreModule;
+      const mapStyle = document.createElement('link');
+      mapStyle.rel = 'stylesheet';
+      mapStyle.href = 'https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css';
+      document.head.append(mapStyle);
+
+      const map = new maplibregl.Map({
+        container,
+        center: [-100, 56],
+        zoom: 3,
+        style: 'https://tiles.openfreemap.org/styles/positron'
+      });
+
+      map.on('load', async () => {
+        const rows = await evidence.query('land_geo');
+
+        map.addSource('farms', {
+          type: 'geojson',
+          data: {
+            type: 'FeatureCollection',
+            features: rows.map((row) => ({
+              type: 'Feature',
+              geometry: {
+                type: 'Point',
+                coordinates: [Number(row.lng), Number(row.lat)]
+              },
+              properties: row
+            }))
+          }
+        });
+
+        map.addLayer({
+          id: 'farms',
+          type: 'circle',
+          source: 'farms',
+          paint: { 'circle-radius': 6, 'circle-color': '#2563eb' }
+        });
+
+        map.on('click', 'farms', (event) => {
+          const farm = event.features?.[0]?.properties;
+          if (!farm) return;
+
+          const link = document.createElement('button');
+          link.type = 'button';
+          link.textContent = `${farm.name}`;
+          link.addEventListener('click', () => {
+            evidence.filters.set('selected_farm', farm.land_id);
+          });
+
+          new maplibregl.Popup()
+            .setLngLat(event.lngLat)
+            .setDOMContent(link)
+            .addTo(map);
+        });
+      });
+
+      evidence.onResize(() => map.resize());
+      map.on('idle', () => evidence.ready());
+    {% /custom_map %}
+
+    {% html %}
+    <script>
+      evidence.filters.create('selected_farm', null);
+      evidence.filters.subscribe(() => {
+        const farmId = evidence.filters.get().selected_farm;
+        if (farmId !== null && farmId !== undefined && farmId !== '') {
+          evidence.navigate(`/farms/item-detail?item=${encodeURIComponent(String(farmId))}`);
+        }
+      });
+      evidence.ready();
+    </script>
+    {% /html %}
+
+    {% /tab %}
+{% /tabs %}

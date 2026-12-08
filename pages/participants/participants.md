@@ -64,6 +64,7 @@ AND (NOT {{ char }} OR a.charitable = true)
 %}
     {% dimension
         value="name"
+        sort="asc"
         link="concat('/participants/actor-detail?actor=', actor_id)"
     /%}
     {% dimension
